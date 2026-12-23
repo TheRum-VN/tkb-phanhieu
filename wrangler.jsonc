@@ -1,0 +1,33 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "tkb-phanhieu",
+  "pages_build_output_dir": "./dist",
+  "compatibility_date": "2026-01-01",
+  "limits": { "cpu_ms": 30000 },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tkb-phanhieu",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    { "binding": "WORKBOOKS", "bucket_name": "tkb-phanhieu-workbooks" }
+  ],
+  "env": {
+    "preview": {
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "tkb-phanhieu-preview",
+          "database_id": "REPLACE_WITH_PREVIEW_D1_DATABASE_ID",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "r2_buckets": [
+        { "binding": "WORKBOOKS", "bucket_name": "tkb-phanhieu-workbooks-preview" }
+      ]
+    }
+  }
+}

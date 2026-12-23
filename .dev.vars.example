@@ -1,0 +1,2 @@
+# Copy to .dev.vars for local development. Set a different secret in Cloudflare.
+TKB_SETUP_TOKEN="replace-with-your-own-random-token-at-least-32-characters"

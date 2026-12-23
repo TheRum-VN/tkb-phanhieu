@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153e30">
+  <title>TKB Cộng tác · Thời khóa biểu nhà trường</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/workspace.css">
+  <script src="/static/editor.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body data-sidebar="collapsed" data-auth="guest">
+  <a class="skip-link" href="#main">Đến nội dung chính</a>
+  <aside class="sidebar" aria-label="Thanh bên">
+    <button id="sidebar-toggle" class="sidebar-toggle" aria-expanded="false" aria-controls="sidebar-content" aria-label="Mở rộng thanh bên" title="Mở rộng thanh bên"><span data-icon="swap" aria-hidden="true"></span><span class="sidebar-label" id="sidebar-toggle-label">Mở rộng</span></button>
+    <div id="sidebar-content" class="sidebar-content">
+    <a href="#schedule" class="brand" aria-label="TKB Cộng tác, trang chính">
+      <span class="brand-icon" data-icon="calendar" aria-hidden="true"></span><span class="sidebar-label">TKB <span class="brand-light">Cộng tác</span></span>
+    </a>
+    <div id="school-name" class="school-name sidebar-label">Không gian thời khóa biểu</div>
+    <nav aria-label="Điều hướng chính">
+      <a href="#schedule" class="nav-link active" data-page="schedule" aria-label="Thời khóa biểu" title="Thời khóa biểu"><span data-icon="calendar" aria-hidden="true"></span><span class="sidebar-label">Thời khóa biểu</span></a>
+      <a href="#proposals" class="nav-link" data-page="proposals" aria-label="Đề xuất" title="Đề xuất"><span data-icon="swap" aria-hidden="true"></span><span class="sidebar-label">Đề xuất</span><span id="pending-count" class="nav-count">0</span></a>
+      <a href="#versions" class="nav-link" data-page="versions" aria-label="Phiên bản" title="Phiên bản"><span data-icon="history" aria-hidden="true"></span><span class="sidebar-label">Phiên bản</span></a>
+      <a href="#rules" class="nav-link" data-page="rules" aria-label="Kiểm tra" title="Kiểm tra"><span data-icon="shield" aria-hidden="true"></span><span class="sidebar-label">Kiểm tra</span></a>
+      <a href="#users" id="users-nav" class="nav-link hidden" data-page="users" aria-label="Tài khoản" title="Tài khoản"><span data-icon="people" aria-hidden="true"></span><span class="sidebar-label">Tài khoản</span></a>
+    </nav>
+    <div id="workspace-context" class="sidebar-context sidebar-label"></div>
+    <div class="sidebar-bottom">
+      <span id="connection" class="connection" title="Đang kết nối"><span class="status-dot"></span><span class="sidebar-label">Đang kết nối</span></span>
+      <button id="auth-button" class="button button-quiet" aria-label="Đăng nhập" title="Đăng nhập"><span data-icon="user" aria-hidden="true"></span><span class="sidebar-label">Đăng nhập</span></button>
+    </div>
+    </div>
+  </aside>
+  <button id="sidebar-backdrop" class="sidebar-backdrop" aria-label="Đóng thanh bên" tabindex="-1"></button>
+  <div class="main-shell">
+    <div id="guest-header" class="guest-header"><a href="#schedule">TKB Cộng tác</a><button class="button" data-action="login"><span data-icon="user" aria-hidden="true"></span>Đăng nhập</button></div>
+    <main id="main" tabindex="-1">
+      <div id="setup-banner" class="notice hidden"><span data-icon="info"></span><span>Chào mừng! Hãy tạo tài khoản quản lý và nhập Excel để bắt đầu.</span><button id="setup-button" class="text-button">Thiết lập ban đầu <span aria-hidden="true">→</span></button></div>
+      <div id="page-content"><div class="loading-state">Đang tải không gian thời khóa biểu…</div></div>
+    </main>
+    <footer><span>TKB Cộng tác</span><span>Xem lịch chung · Đăng nhập để điều chỉnh · Xuất Excel theo bản gốc</span><div id="footer-actions"></div></footer>
+  </div>
+  <dialog id="modal" aria-labelledby="modal-title"><div id="modal-content"></div></dialog>
+  <div id="toast" role="status" aria-live="polite" class="toast hidden"></div>
+</body>
+</html>
