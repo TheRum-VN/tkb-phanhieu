@@ -1,4 +1,16 @@
-# Kiểm chứng release 1.0.0
+# Kiểm chứng release
+
+## Bổ sung cho 1.1.0 — Vercel
+
+- `npm run test:vercel`: 18 kiểm thử API/libSQL/token/migration đạt; ca trình duyệt chạy riêng bằng Edge đã đạt.
+- Luồng trình duyệt được kiểm tra với header CSP trong `vercel.json`, SDK Blob thật và transport Blob mô phỏng: thiết lập, cấp token, upload trực tiếp, nhập, dọn file tạm, tải lại Excel và bố cục 375 px.
+- Kiểm thử thêm nhập/xuất file hơn 5 MB bằng JSON nhỏ, lượt tải thuộc tài khoản khác, lượt tải hết hạn/đã dùng, lịch gốc thay đổi, file hỏng, token hạn 10 phút/đúng đường dẫn/15 MB, batch rollback và migrations chạy lại.
+- Bộ API dùng chung chạy cả trên libSQL và workerd/D1; 17 kiểm thử Cloudflare vẫn đạt. 37 kiểm thử Python vẫn được giữ.
+- Các ca Node dùng libSQL thực trong bộ nhớ và SDK token chính thức. Chỉ transport Blob được mô phỏng; chưa xác minh kết nối tài nguyên production, billing hoặc quota.
+- Vercel CLI trong môi trường kiểm thử yêu cầu đăng nhập lại, nên chưa xác minh build/deploy gắn với project thực tế. Cần đặt env/store và áp dụng schema theo `docs/VERCEL.md`.
+- CI bổ sung ca Chromium cho upload Blob. Kết quả GitHub Actions/URL production chỉ xác minh sau khi push/deploy.
+
+## Lịch sử kiểm chứng 1.0.0
 
 ## Môi trường và phạm vi
 

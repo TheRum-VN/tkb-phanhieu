@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.0
+
+- Thêm entrypoint Vercel Node.js, chọn framework Other và build assets rõ ràng, xử lý lỗi nhận diện Flask.
+- Thêm Turso/libSQL adapter giữ giao dịch và kiểm tra phiên bản gốc; private Blob adapter lưu Excel bền vững.
+- Upload Excel trực tiếp qua SDK trình duyệt, token đúng đường dẫn/hạn 10 phút/15 MB, gắn tài khoản và auth_version, chỉ dùng một lần.
+- Xác minh file trước khi công bố; file tạm có TTL một ngày và được dọn sau thành công; file chính thức không có TTL.
+- Tải Excel xuống streaming. Thêm migration upload_tickets và runner Turso có ledger/checksum.
+- Bộ kiểm thử API dùng chung cho D1/libSQL, thêm kiểm thử upload lớn, token, migration, rollback và luồng SDK trên trình duyệt.
+- `npm run dev` dùng cấu hình Vercel; các lệnh Cloudflare chuyển thành `dev:cloudflare` và `deploy:cloudflare`.
+- Dữ liệu các nền tảng không tự chuyển/đồng bộ. Cần cấu hình Turso, private Blob, secret thiết lập và áp dụng migrations.
+
 ## 1.0.0
 
 - Chạy toàn bộ ứng dụng trên Cloudflare Pages, Functions, D1 và R2.

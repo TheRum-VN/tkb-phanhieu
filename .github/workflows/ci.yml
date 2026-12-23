@@ -34,3 +34,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      - run: npx playwright install --with-deps chromium
+      - run: node --test tests/vercel/browser-upload.test.mjs
+        env:
+          TKB_BROWSER_CHANNEL: chromium

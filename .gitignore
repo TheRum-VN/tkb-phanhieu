@@ -11,6 +11,7 @@ tests/artifacts/
 .dev.vars.*
 !.dev.vars.example
 .wrangler/
+.vercel/
 node_modules/
 dist/
 releases/

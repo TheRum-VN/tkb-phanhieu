@@ -1,0 +1,17 @@
+.git
+.venv
+.wrangler
+.dev.vars
+.dev.vars.*
+.env*
+data
+tests
+releases
+__pycache__
+.pytest_cache
+app.py
+schedule.py
+requirements*.txt
+start.ps1
+stop.ps1
+start-dev.bat

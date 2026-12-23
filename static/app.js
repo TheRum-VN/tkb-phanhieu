@@ -248,7 +248,20 @@ document.addEventListener('submit', async event => {
       await api(form.id==='setup-form'?'/setup':'/login',{method:'POST',body:data});
       const setup=form.id==='setup-form';closeModal();await refresh();toast(setup?'Đã tạo tài khoản quản lý. Hãy nhập file Excel hiện tại.':'Đã đăng nhập.');if(setup) importModal();
     }
-    if(form.id==='import-form') {await api('/import',{method:'POST',body:new FormData(form)});closeModal();await refresh();toast('Đã nhập Excel và lưu phiên bản mới. Xem mục Quy tắc & kiểm tra để rà soát.');}
+    if(form.id==='import-form') {
+      const upload=new FormData(form),file=upload.get('file');
+      if(file.size>15*1024*1024)throw new Error('File quá lớn (tối đa 15 MB).');
+      if(state.session.upload_mode==='blob') {
+        if(!window.TKBBlob)await new Promise((resolve,reject)=>{
+          const script=document.createElement('script');script.src='/static/blob-upload.js';script.onload=resolve;
+          script.onerror=()=>{script.remove();reject(new Error('Chưa tải được bộ tải Excel. Vui lòng thử lại.'));};document.head.append(script);
+        });
+        const ticket=await api('/upload-ticket',{method:'POST',body:{filename:file.name,version:upload.get('version')?Number(upload.get('version')):null}});
+        await window.TKBBlob.put(ticket.pathname,file,{access:'private',token:ticket.token,contentType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+        await api('/import',{method:'POST',body:{upload_id:ticket.id}});
+      } else await api('/import',{method:'POST',body:upload});
+      closeModal();await refresh();toast('Đã nhập Excel và lưu phiên bản mới. Xem mục Quy tắc & kiểm tra để rà soát.');
+    }
     if(form.id==='proposal-form') {
       if(!draft||draft.checked!==JSON.stringify(draft.swaps)) throw new Error('Vui lòng kiểm tra phương án trước khi gửi.');
       await api('/proposals',{method:'POST',body:{...data,version:draft.version,swaps:draft.swaps}});

@@ -1,5 +1,7 @@
 # Triển khai TKB Phân hiệu trên Cloudflare Pages
 
+Từ 1.1.0, Vercel là hướng dẫn mặc định ở README. Với Cloudflare, dùng `npm run dev:cloudflare` để chạy cục bộ và `npm run deploy:cloudflare` để deploy CLI. Các cấu hình binding D1/R2 bên dưới vẫn áp dụng.
+
 ## 1. Chuẩn bị
 
 Cần Git, Node.js 22.19 trở lên, tài khoản GitHub sở hữu repository và tài khoản Cloudflare đã bật R2. Bản ứng dụng cần Workers Paid để đủ CPU cho scrypt và đọc/ghi Excel; cấu hình đặt trần 30.000 ms/request. Không tự bật gói trả phí bằng mã nguồn hoặc lệnh build.
@@ -41,7 +43,7 @@ git status
 git remote -v
 npm run check
 git add .
-git commit -m "Release v1.0.0 for Cloudflare Pages"
+git commit -m "Configure Cloudflare Pages resources"
 git push -u origin main
 ```
 
@@ -91,17 +93,17 @@ Khi đã có tài khoản đầu tiên, API không cho thiết lập lại khôn
 - Các object Excel không bị ghi đè. Mỗi bản mới có UUID riêng, D1 công bố phiên bản bằng giao dịch có kiểm tra phiên bản gốc. Hai lượt duyệt/nhập cùng gốc chỉ có một lượt thành công.
 - R2 và D1 không có giao dịch chung. Nếu lỗi mạng sau khi lưu R2 nhưng trước khi xác nhận D1, có thể tồn tại object chưa được tham chiếu; giữ lại để đối chiếu trước khi dọn. API không xóa object khi chưa biết D1 đã commit hay chưa.
 - Đổi quyền, tên đăng nhập, mật khẩu hoặc khóa tài khoản sẽ vô hiệu hóa phiên cũ. Phiên có hạn tối đa 8 giờ.
-- Rollback deployment chỉ đổi mã, không phục hồi D1/R2. Kiểm tra tương thích migration trước khi rollback. Phiên bản 1.0.0 chỉ có migration khởi tạo.
+- Rollback deployment chỉ đổi mã, không phục hồi D1/R2. Kiểm tra tương thích migration trước khi rollback. Từ 1.1.0 có thêm migration upload_tickets; Cloudflare vẫn dùng luồng multipart và không phát token Blob.
 - Thử file thật và tải dự kiến trên staging/preview trước khi dùng chính thức; kiểm thử cục bộ không xác minh quota, tên miền hay cấu hình tài khoản production.
 
 ## 7. Tạo GitHub Release
 
 ```powershell
 npm run release
-git tag -a v1.0.0 -m "TKB Phân hiệu v1.0.0"
-git push origin v1.0.0
+git tag -a v1.1.0 -m "TKB Phân hiệu v1.1.0"
+git push origin v1.1.0
 ```
 
-Workflow `release.yml` kiểm tra tag khớp `package.json`, chạy kiểm thử và tạo GitHub Release kèm ZIP mã nguồn/checksum. ZIP là **mã nguồn**, không phải gói upload bằng Pages dashboard. Để deploy dùng Git integration ở trên hoặc `npm run deploy` sau khi đã cấu hình tài nguyên; đừng tạo project Direct Upload nếu đang cần Git integration.
+Workflow `release.yml` kiểm tra tag khớp `package.json`, chạy kiểm thử và tạo GitHub Release kèm ZIP mã nguồn/checksum. ZIP là **mã nguồn**, không phải gói upload bằng Pages dashboard. Để deploy dùng Git integration ở trên hoặc `npm run deploy:cloudflare` sau khi đã cấu hình tài nguyên; đừng tạo project Direct Upload nếu đang cần Git integration.
 
 Tài liệu gốc: [Pages static deployment](https://developers.cloudflare.com/pages/framework-guides/deploy-anything/), [Functions configuration](https://developers.cloudflare.com/pages/functions/wrangler-configuration/), [D1 batch transactions](https://developers.cloudflare.com/d1/worker-api/d1-database/), [Pages Functions pricing](https://developers.cloudflare.com/pages/functions/pricing/).

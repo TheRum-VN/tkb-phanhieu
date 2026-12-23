@@ -1,6 +1,6 @@
 {
   "name": "tkb-phanhieu",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -8,22 +8,28 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "dev": "npm run build && wrangler pages dev dist",
+    "dev": "npm run build && node --env-file-if-exists=.env.local scripts/dev-vercel.mjs",
+    "dev:cloudflare": "npm run build && wrangler pages dev dist",
     "test": "wrangler pages functions build --outdir .wrangler/check && node --test tests/cloudflare/*.test.mjs",
-    "check": "node --check static/app.js && node --check static/editor.js && npm test && npm run build",
+    "check": "node --check static/app.js && node --check static/editor.js && npm test && npm run test:vercel && npm run build",
     "db:migrate:local": "wrangler d1 migrations apply tkb-phanhieu --local",
     "db:migrate:remote": "wrangler d1 migrations apply tkb-phanhieu --remote",
-    "deploy": "npm run build && wrangler pages deploy dist --project-name tkb-phanhieu",
+    "deploy:cloudflare": "npm run build && wrangler pages deploy dist --project-name tkb-phanhieu",
     "release": "npm run check && node scripts/release.mjs",
     "configure": "node scripts/configure.mjs",
-    "test:ui": "node scripts/ui-test.mjs"
+    "test:ui": "node scripts/ui-test.mjs",
+    "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate-turso.mjs",
+    "test:vercel": "node --test tests/vercel/*.test.mjs"
   },
   "dependencies": {
+    "@libsql/client": "0.18.0",
     "@noble/hashes": "2.5.1",
+    "@vercel/blob": "3.0.1",
     "fast-xml-parser": "5.12.1",
     "fflate": "0.8.4"
   },
   "devDependencies": {
+    "esbuild": "0.28.2",
     "miniflare": "5.20261217.1",
     "playwright": "1.66.1",
     "wrangler": "4.177.0"

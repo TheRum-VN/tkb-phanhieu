@@ -1,82 +1,85 @@
-# TKB Phân hiệu · v1.0.0
+# TKB Phân hiệu · v1.1.0
 
-Ứng dụng thời khóa biểu Kiến Hải 2 chạy toàn bộ trên **Cloudflare Pages + Pages Functions + D1 + R2**. Không cần máy chủ Python khi triển khai Cloudflare.
+Ứng dụng thời khóa biểu Kiến Hải 2 triển khai trên **Vercel Functions + Turso + Vercel Blob**. Giữ xem/lọc/tải lịch cho khách, bản nháp đổi tiết, đề xuất, duyệt/từ chối, quản lý tài khoản và lịch sử Excel. Không cần chạy Flask trên Vercel.
 
-- Khách xem, lọc và tải Excel chính thức.
-- Giáo viên đăng nhập, đổi tiết trên bản nháp, kiểm tra và gửi đề xuất.
-- Quản lý nhập Excel, duyệt hoặc từ chối đề xuất. Lịch chính thức chỉ đổi sau khi duyệt thành công.
-- Quản trị `thanhkthp2` tạo, sửa, khóa tài khoản và phân quyền.
-- Mỗi lần nhập/duyệt lưu một phiên bản Excel riêng. Duyệt đồng thời được bảo vệ bằng giao dịch D1.
-- Giữ các thành phần OOXML ngoài ô cần sửa, gồm định dạng, biểu đồ, công thức ở sheet phụ, hình vẽ và cấu hình in.
+Repository: [TheRum-VN/tkb-phanhieu](https://github.com/TheRum-VN/tkb-phanhieu).
 
-Mã nguồn: [TheRum-VN/tkb-phanhieu](https://github.com/TheRum-VN/tkb-phanhieu).
+## Deploy Vercel
 
-## Chạy bản Cloudflare tại máy
+Hướng dẫn từng bước: **[docs/VERCEL.md](docs/VERCEL.md)**.
 
-Cần **Node.js 22.19 trở lên** và Git. Từ thư mục dự án:
+| Cấu hình | Giá trị |
+|---|---|
+| Framework Preset | **Other** |
+| Root Directory | Gốc repository |
+| Install Command | `npm ci --include=dev` |
+| Build Command | `npm run build` |
+| Output Directory | `dist` |
+| API | `api/index.mjs`, Node.js |
+
+Đặt các biến môi trường sau trong Vercel, rồi áp dụng migration Turso trước khi sử dụng:
+
+| Biến | Mục đích |
+|---|---|
+| `TURSO_DATABASE_URL` | URL cơ sở dữ liệu bền vững, dạng `libsql://…` |
+| `TURSO_AUTH_TOKEN` | Token truy cập Turso |
+| `BLOB_READ_WRITE_TOKEN` | Token **private Blob store** đã kết nối project |
+| `TKB_SETUP_TOKEN` | Chuỗi ngẫu nhiên ít nhất 32 ký tự, dùng khi tạo quản trị lần đầu |
+
+`vercel.json` đặt `framework: null` để Vercel sử dụng build và API Node, xử lý lỗi `FLASK_ENTRYPOINT_NOT_FOUND`. Không chọn `tests/conftest.py` làm entrypoint, không thêm `app = create_app()` để chạy bản SQLite cũ trên Vercel.
+
+## Chạy tại máy với cấu hình Vercel
+
+Cần Node.js 22.19 trở lên và Git:
 
 ```powershell
 npm ci
-Copy-Item .dev.vars.example .dev.vars
+Copy-Item .env.example .env.local
 ```
 
-Sửa `.dev.vars`, đặt `TKB_SETUP_TOKEN` thành chuỗi riêng có ít nhất 32 ký tự. Có thể tạo bằng:
+Sửa `.env.local` bằng cấu hình **database và Blob dành riêng cho thử nghiệm**, rồi chạy:
 
 ```powershell
-node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
-```
-
-Sau đó:
-
-```powershell
-npm run db:migrate:local
+npm run db:migrate
 npm run dev
 ```
 
-Mở **http://localhost:8788**, chọn **Thiết lập ban đầu**, nhập mã vừa đặt, tạo tài khoản `thanhkthp2` và nhập Excel. D1/R2 cục bộ lưu trong `.wrangler/`, tách biệt dữ liệu Python ở `data/`. Không có mật khẩu mặc định.
+Mở **http://127.0.0.1:3000**. Chọn **Thiết lập ban đầu**, nhập `TKB_SETUP_TOKEN`, tạo quản trị `thanhkthp2` và mật khẩu mới, sau đó nhập Excel. Không có mật khẩu mặc định. Chế độ này sử dụng Turso/Blob được khai báo trong `.env.local`; không tự thay bằng dữ liệu tạm.
 
-## Triển khai từ GitHub
+## Dữ liệu và Excel
 
-Hướng dẫn đầy đủ tại **[docs/CLOUDFLARE.md](docs/CLOUDFLARE.md)**, gồm tạo D1/R2, đặt secret, cấu hình preview, sao lưu và kiểm tra sau deploy.
+- Turso lưu tài khoản, phiên đăng nhập, JSON lịch và đề xuất. Excel lưu trong private Blob store, mỗi phiên bản có khóa riêng, không ghi đè.
+- Khi nhập, trình duyệt tải trực tiếp lên Blob bằng token hạn 10 phút, chỉ được ghi đúng một đường dẫn, tối đa 15 MB. Máy chủ kiểm tra file và phiên bản gốc trước khi công bố. File tạm hết hạn sau một ngày; file chính thức không có TTL.
+- Tải Excel chính thức qua API streaming. Các phần OOXML ngoài những sheet được chỉnh sửa được giữ nguyên bytes sau giải nén.
+- Giới hạn: 15 MB/file, 32 MB sau giải nén, 4 MB/phần XML, tối đa 300 hàng × 120 cột ở các sheet TKB. Cần đủ Khối 1–5 và Chuyên ban; chấp nhận khoảng trắng trong tên sheet.
+- Lỗi lịch nguồn được hiển thị sau nhập; đề xuất còn lỗi bắt buộc không được duyệt. Quy tắc tại [RULES.md](RULES.md).
+- Giao dịch SQL kiểm tra phiên bản gốc để hai lượt duyệt/nhập đồng thời chỉ có một lượt thành công. File Excel cũ vẫn tải được theo phiên bản.
 
-| Cấu hình Pages | Giá trị |
-|---|---|
-| Repository | `TheRum-VN/tkb-phanhieu` |
-| Production branch | `main` |
-| Framework preset | `None` |
-| Root directory | Để trống |
-| Build command | `npm run build` |
-| Build output directory | `dist` |
-| Node.js | `22` |
-| D1 binding | `DB` |
-| R2 binding | `WORKBOOKS` |
-| Secret | `TKB_SETUP_TOKEN` |
+Không dùng filesystem hoặc SQLite cục bộ trong Vercel production. Dữ liệu Python ở `data/` và dữ liệu Cloudflare D1/R2 không tự chuyển sang Turso/Blob. Khi tạo không gian mới, nhập Excel chính thức và tạo lại tài khoản; giữ bản sao dữ liệu cũ để tra lịch sử.
 
-Điền ID D1 thật trong `wrangler.jsonc` trước khi deploy. File hiện chứa vị trí đánh dấu vì tài nguyên chưa được tạo trong tài khoản Cloudflare của người triển khai. Bản này cần **Workers Paid** cho thao tác scrypt và xử lý Excel; không thiết kế cho giới hạn CPU của Workers Free. Xem [giới hạn Workers](https://developers.cloudflare.com/workers/platform/limits/) và [Pages Functions pricing](https://developers.cloudflare.com/pages/functions/pricing/).
-
-## Kiểm thử và đóng gói
+## Kiểm thử và release
 
 ```powershell
 npm run check
 npm run release
 ```
 
-Kiểm thử chạy API đã bundle trên **workerd với D1/R2 cục bộ**, kiểm tra phân quyền, CSRF, phiên đăng nhập, đề xuất lỗi, duyệt/nhập đồng thời và phiên bản cũ. Bộ Excel đối chiếu kết quả JavaScript với bản tham chiếu Python trên dữ liệu giả lập 23 lớp. Các file trong `tests/cloudflare/fixtures/` chỉ là dữ liệu kiểm thử.
+Bộ kiểm thử bao gồm API trên libSQL, giao dịch đồng thời, quyền, thu hồi phiên, token upload ngắn hạn và Excel lớn hơn giới hạn request Vercel. Bộ tham chiếu Cloudflare vẫn chạy trên workerd với D1/R2; bộ Excel đối chiếu với Python trên dữ liệu giả lập 23 lớp. Chi tiết tại [docs/RELEASE_VERIFICATION.md](docs/RELEASE_VERIFICATION.md).
 
-Kiểm thử giao diện bằng Edge đã cài: trong một cửa sổ chạy `npm run dev -- --port 8799`, cửa sổ khác chạy `npm run test:ui`. Chỉ dùng D1/R2 cục bộ dành cho dữ liệu giả lập; lần đầu script tạo không gian kiểm thử và nhập fixture. Các lần chạy lặp lại nhanh có thể chạm giới hạn đăng nhập. Tái tạo fixture từ Python bằng `python tests/cloudflare/generate_fixtures.py`.
+Kiểm thử luồng tải Blob bằng Edge tại máy:
 
-Lệnh release tạo `releases/tkb-phanhieu-1.0.0-source.zip` và `SHA256SUMS.txt` từ danh sách file Git đã được stage/theo dõi. Không kèm cơ sở dữ liệu, file thật của trường, secret, môi trường Python hoặc `node_modules`. Push tag `v1.0.0` sẽ chạy workflow tạo GitHub Release sau khi kiểm thử đạt; tag không tự triển khai hoặc thay đổi D1.
+```powershell
+npm run build
+$env:TKB_BROWSER_CHANNEL='msedge'
+node --test tests/vercel/browser-upload.test.mjs
+```
 
-## Excel và dữ liệu
+Ca này tạo libSQL và kho Blob mô phỏng riêng, không truy cập dữ liệu trường. CI dùng Chromium. Không đặt `TKB_BROWSER_CHANNEL` thì ca trình duyệt được bỏ qua; các kiểm thử API vẫn chạy.
 
-Nhận `.xlsx` tối đa **15 MB**, tối đa **32 MB sau giải nén**, mỗi phần XML tối đa **4 MB**; các sheet TKB tối đa 300 hàng × 120 cột. File cần đủ Khối 1–5 và Chuyên ban theo bố cục cũ, chấp nhận tên sheet có khoảng trắng. Quy tắc tại [RULES.md](RULES.md).
+Release tạo ZIP mã nguồn và checksum trong `releases/`, không kèm dữ liệu thật, secret, `node_modules` hoặc môi trường Python. Push tag khớp phiên bản package sẽ tạo GitHub Release; push nhánh `main` kích hoạt deploy nếu project Vercel đã kết nối repository.
 
-Giới hạn giải nén của bản Cloudflare là 32 MB, giảm từ 80 MB của bản Python để phù hợp bộ nhớ runtime. Không tự thêm tiết ở ô trống hoặc đổi phân công chuyên ban. Lỗi lịch nguồn vẫn được hiển thị; không coi việc nhập thành công là xác nhận lịch đạt mọi quy tắc.
+## Các bản triển khai khác
 
-Dữ liệu Python hiện có trong `data/` không được tự tải lên Cloudflare hoặc đưa vào release. Khi triển khai không gian mới, tải Excel chính thức từ bản cũ rồi nhập vào bản mới; tạo lại tài khoản và lưu bản sao dữ liệu cũ nếu cần tra cứu lịch sử. Bản phát hành này chưa có công cụ chuyển toàn bộ SQLite/lịch sử đề xuất sang D1.
+Cloudflare Pages vẫn được hỗ trợ: [docs/CLOUDFLARE.md](docs/CLOUDFLARE.md), dùng `npm run dev:cloudflare`, các lệnh `db:migrate:local`/`db:migrate:remote`, và `npm run deploy:cloudflare`. Cloudflare dùng D1/R2 riêng; Vercel dùng Turso/Blob riêng.
 
-## Bản Python giữ để tham chiếu
-
-`app.py`, `schedule.py`, các script Windows và bộ kiểm thử Python vẫn được giữ. Hướng dẫn cũ tại [docs/LOCAL_PYTHON.md](docs/LOCAL_PYTHON.md). Python và Cloudflare dùng hai kho dữ liệu riêng, không đồng bộ tự động.
-
-Chi tiết thay đổi: [CHANGELOG.md](CHANGELOG.md). Phạm vi đã kiểm chứng: [docs/RELEASE_VERIFICATION.md](docs/RELEASE_VERIFICATION.md).
+Bản Python giữ để chạy tại máy và tham chiếu, theo [docs/LOCAL_PYTHON.md](docs/LOCAL_PYTHON.md). Xem thay đổi tại [CHANGELOG.md](CHANGELOG.md).
